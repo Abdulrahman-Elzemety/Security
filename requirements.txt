@@ -1,5 +1,5 @@
 # Pinned versions (supply-chain control: reproducible builds, checked by pip-audit and Dependabot)
-Django==5.2.19
+Django==6.1.4
 django-otp==1.7.5
 qrcode==8.2
 django-axes==9.1.0
