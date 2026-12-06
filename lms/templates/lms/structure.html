@@ -1,0 +1,27 @@
+{% extends "lms/base.html" %}
+{% block title %}Academic structure{% endblock %}
+{% block content %}
+<p><a href="{% url 'registry' %}">&larr; Registry</a></p>
+<h1>Academic structure</h1>
+<p class="actions">{% for kind, item in kinds.items %}<a class="btn" href="{% url 'structure_new' kind %}">New {{ item.0|lower }}</a>{% endfor %}</p>
+<div class="grid">
+<section class="card"><h2>Faculties and departments</h2>
+  <ul>{% for f in faculties %}<li><strong>{{ f.code }}</strong> {{ f.name }}</li>{% endfor %}</ul>
+  <ul>{% for d in departments %}<li><strong>{{ d.code }}</strong> {{ d.name }} <span class="muted">({{ d.faculty.code }})</span></li>{% endfor %}</ul>
+</section>
+<section class="card"><h2>Programmes</h2>
+  <ul>{% for p in programmes %}<li>{{ p }} <span class="muted">({{ p.department.code }})</span></li>{% empty %}<li class="muted">None.</li>{% endfor %}</ul>
+</section>
+<section class="card"><h2>Modules</h2>
+  <ul>{% for m in modules %}<li>{{ m }} <span class="muted">{{ m.credits }} credits, level {{ m.level }}</span></li>{% empty %}<li class="muted">None.</li>{% endfor %}</ul>
+</section>
+<section class="card"><h2>Terms</h2>
+  <ul>{% for t in terms %}<li>{{ t.name }} <span class="muted">{{ t.start_date }} to {{ t.end_date }}</span></li>{% empty %}<li class="muted">None.</li>{% endfor %}</ul>
+</section>
+</div>
+<h2>Module runs</h2>
+<table><tr><th>Module run</th><th>Status</th><th></th></tr>
+{% for r in runs %}<tr><td>{{ r }}</td><td>{{ r.get_status_display }}</td>
+<td><form method="post" action="{% url 'run_toggle' r.id %}" class="inline">{% csrf_token %}<button>{% if r.status == "open" %}Close{% else %}Open{% endif %}</button></form></td></tr>
+{% empty %}<tr><td colspan="3" class="muted">None.</td></tr>{% endfor %}</table>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "lms/base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Welcome, {{ user.first_name|default:user.username }}</h1>
+    <p>Your roles: {{ roles|join:", "|default:"none yet - contact the IT service desk" }}</p>
+  </div>
+  <div class="shield">{% include "lms/logo.svg" %}<span>{% if user.is_verified %}Signed in with multi-factor authentication{% else %}Signed in &middot; session ends after 30 minutes idle{% endif %}</span></div>
+</section>
+{% for h in holds %}<div class="msg error">A {{ h.get_type_display|lower }} hold is on your account: grades are withheld and new enrolment is blocked.</div>{% endfor %}
+<section class="card">
+  <h2>My modules</h2>
+  <div class="modules">
+  {% for r in runs %}<a class="module-tile" href="{% url 'module' r.id %}"><span class="code">{{ r.module.code }}</span><strong>{{ r.module.title }}</strong><span class="muted">{{ r.term.name }}</span></a>
+  {% empty %}<p class="muted">No modules.</p>{% endfor %}
+  </div>
+</section>
+<section class="card">
+  <h2>Announcements</h2>
+  {% for a in announcements %}<article class="ann"><strong>{{ a.title }}</strong> <span class="tag">{% if a.module_run %}{{ a.module_run.module.code }}{% else %}University{% endif %}</span> <span class="muted">{{ a.published_at|date:"d M Y" }}</span><p>{{ a.body|linebreaksbr }}</p></article>
+  {% empty %}<p class="muted">No announcements.</p>{% endfor %}
+</section>
+{% endblock %}

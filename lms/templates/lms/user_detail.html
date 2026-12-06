@@ -1,0 +1,17 @@
+{% extends "lms/base.html" %}
+{% block title %}{{ u.username }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'users' %}">&larr; Users</a></p>
+<h1>{{ u.get_full_name }} ({{ u.username }})</h1>
+<p>Email: {{ u.email }} &middot; Account: {{ u.is_active|yesno:"active,disabled" }} &middot; MFA: {{ has_mfa|yesno:"on,off" }}</p>
+{% if own %}<p class="msg warning">This is your own account. Another IT Administrator must change its status, MFA or roles.</p>
+{% else %}<p class="actions">
+  {% if can_toggle %}<form method="post" action="{% url 'user_toggle' u.id %}" class="inline">{% csrf_token %}<button>{{ u.is_active|yesno:"Disable account,Enable account" }}</button></form>{% endif %}
+  <form method="post" action="{% url 'mfa_reset' u.id %}" class="inline">{% csrf_token %}<button class="secondary">Reset MFA</button></form>
+</p>{% endif %}
+<h2>Roles</h2>
+<table><tr><th>Role</th><th>Scope</th><th>Status</th><th>Expires</th><th>Granted by</th><th></th></tr>
+{% for a in assignments %}<tr><td>{{ a.group.name }}</td><td>{{ a.get_scope_type_display }}</td><td>{{ a.get_status_display }}</td><td>{{ a.expires_at|default:"-" }}</td><td>{{ a.granted_by.username|default:"-" }}</td>
+<td>{% if a.status != "revoked" and not own %}<form method="post" action="{% url 'role_revoke' a.id %}" class="inline">{% csrf_token %}<button>Revoke</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="muted">No roles.</td></tr>{% endfor %}</table>
+{% endblock %}

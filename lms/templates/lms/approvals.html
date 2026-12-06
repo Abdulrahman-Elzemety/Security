@@ -1,0 +1,11 @@
+{% extends "lms/base.html" %}
+{% block title %}Approvals{% endblock %}
+{% block content %}
+<h1>Staff roles waiting for approval</h1>
+<p class="muted">Staff roles given by IT only become active after an Academic Manager approves them.</p>
+<table><tr><th>User</th><th>Role</th><th>Scope</th><th>Granted by</th><th></th></tr>
+{% for ra in pending %}<tr><td>{{ ra.user }}</td><td>{{ ra.group.name }}</td><td>{{ ra.get_scope_type_display }}</td><td>{{ ra.granted_by.username }}</td>
+<td class="actions">{% if ra.can_decide %}<form method="post" action="{% url 'approval_decide' ra.id 'approve' %}" class="inline">{% csrf_token %}<button>Approve</button></form>
+<form method="post" action="{% url 'approval_decide' ra.id 'reject' %}" class="inline">{% csrf_token %}<button class="secondary">Reject</button></form>{% else %}<span class="muted">Another Academic Manager must decide</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5" class="muted">Nothing waiting.</td></tr>{% endfor %}</table>
+{% endblock %}

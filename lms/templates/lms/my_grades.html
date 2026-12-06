@@ -1,0 +1,14 @@
+{% extends "lms/base.html" %}
+{% block title %}My grades{% endblock %}
+{% block content %}
+<h1>My grades</h1>
+{% if on_hold %}<p class="msg error">Your grades are withheld because of an active hold. Contact Student Services.</p>{% endif %}
+<table><tr><th>Module</th><th>Assessment</th><th>Mark</th><th>Released</th></tr>
+{% for g in grades %}<tr><td>{{ g.submission.assessment.module_run.module.code }}</td><td>{{ g.submission.assessment.title }}</td>
+<td>{{ g.mark }} / {{ g.submission.assessment.max_mark }}</td><td>{{ g.released_at|date:"d M Y" }}</td></tr>
+{% empty %}<tr><td colspan="4" class="muted">No released grades.</td></tr>{% endfor %}</table>
+<h2>My attendance</h2>
+<table><tr><th>Date</th><th>Module</th><th>Status</th></tr>
+{% for a in attendance %}<tr><td>{{ a.session_date }}</td><td>{{ a.module_run.module.code }}</td><td>{{ a.get_status_display }}</td></tr>
+{% empty %}<tr><td colspan="3" class="muted">No records.</td></tr>{% endfor %}</table>
+{% endblock %}

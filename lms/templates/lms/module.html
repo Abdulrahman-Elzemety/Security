@@ -1,0 +1,42 @@
+{% extends "lms/base.html" %}
+{% block title %}{{ run.module.code }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1><span class="code">{{ run.module.code }}</span>{{ run.module.title }}</h1>
+  <p>{{ run.term.name }} &middot; {{ run.module.programme }} &middot; {{ enrolled_count }} students{% if run.status != "open" %} &middot; <span class="tag">Closed</span>{% endif %}</p>
+</div>
+<p class="actions">
+  {% if teaching %}<a class="btn" href="{% url 'material_new' run.id %}">Add material</a>{% endif %}
+  {% if can_assess %}<a class="btn" href="{% url 'assessment_new' run.id %}">New assessment</a>{% endif %}
+  {% if can_attend %}<a class="btn" href="{% url 'attendance' run.id %}">Record attendance</a>{% endif %}
+  {% if can_announce %}<a class="btn" href="{% url 'announcement_new' run.id %}">Post announcement</a>{% endif %}
+  {% if can_assign_ta %}<a class="btn" href="{% url 'assign_ta' run.id %}">Assign TA</a>{% endif %}
+  {% if can_assign_staff %}<a class="btn" href="{% url 'assign_staff' run.id %}">Assign staff</a>{% endif %}
+</p>
+<div class="grid">
+<section class="card">
+  <h2>Materials</h2>
+  <ul>{% for m in materials %}<li>{% if m.file %}<a href="{% url 'material_download' m.id %}">{{ m.title }}</a>{% else %}{{ m.title }}{% endif %}
+    {% if m.url %} &middot; <a href="{{ m.url }}" rel="noopener noreferrer">link</a>{% endif %}
+    {% if teaching and m.visible_from > now %}<span class="muted">(hidden until {{ m.visible_from|date:"d M" }})</span>{% endif %}
+    {% if teaching %} &middot; <a href="{% url 'material_edit' m.id %}">edit</a>{% endif %}</li>
+  {% empty %}<li class="muted">No materials yet.</li>{% endfor %}</ul>
+</section>
+<section class="card">
+  <h2>Assessments</h2>
+  <ul>{% for a in assessments %}<li><a href="{% url 'assessment' a.id %}">{{ a.title }}</a> <span class="muted">due {{ a.due_at|date:"d M Y H:i" }} &middot; {{ a.weight }}%</span></li>
+  {% empty %}<li class="muted">None shown.</li>{% endfor %}</ul>
+</section>
+<section class="card">
+  <h2>Announcements</h2>
+  {% for a in announcements %}<article class="ann"><strong>{{ a.title }}</strong> <span class="muted">{{ a.published_at|date:"d M Y" }}</span><p>{{ a.body|linebreaksbr }}</p></article>
+  {% empty %}<p class="muted">None.</p>{% endfor %}
+</section>
+<section class="card">
+  <h2>Teaching team</h2>
+  <ul>{% for s in staff %}<li>{{ s.user.get_full_name }} &middot; {{ s.group.name }}
+    {% if s.removable %}<form method="post" action="{% url 'staff_remove' s.id %}" class="inline">{% csrf_token %}<button class="small">Remove</button></form>{% endif %}</li>
+  {% empty %}<li class="muted">-</li>{% endfor %}</ul>
+</section>
+</div>
+{% endblock %}

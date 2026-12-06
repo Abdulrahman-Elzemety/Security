@@ -1,0 +1,7 @@
+{% extends "lms/base.html" %}
+{% block title %}My tutees{% endblock %}
+{% block content %}
+<h1>My personal tutees</h1>
+<table><tr><th>Student</th><th>Average released mark</th><th>Attended</th></tr>
+{% for r in rows %}<tr><td>{{ r.student }}</td><td>{{ r.avg|floatformat:1|default:"-" }}</td><td>{{ r.attendance }}</td></tr>{% endfor %}</table>
+{% endblock %}

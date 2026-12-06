@@ -1,0 +1,55 @@
+# SecureLearn - same containers as Milestone 1 (ClamAV upload scanning is a Phase 1 control, risk R06).
+# Start:  docker compose up --build      then open https://localhost
+name: securelearn
+services:
+  db:
+    image: postgres:16-alpine
+    env_file: .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/db-init.sh:/docker-entrypoint-initdb.d/10-db-init.sh:ro
+    networks: [backend-net]          # private: no port published, Nginx cannot reach it
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 20
+    mem_limit: 512m
+    restart: unless-stopped
+
+  web:
+    build: .
+    env_file: .env
+    environment:
+      MEDIA_ROOT: /data/media        # private uploads, outside the web root
+      LOG_DIR: /data/logs
+    volumes:
+      - media:/data/media
+      - logs:/data/logs
+      - static:/app/staticfiles
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [frontend-net, backend-net]
+    mem_limit: 768m
+    cpus: 1.0
+    restart: unless-stopped
+
+  nginx:
+    build: ./docker/nginx
+    ports: ["80:80", "443:443"]      # the only published ports
+    volumes:
+      - static:/static:ro
+    depends_on: [web]
+    networks: [frontend-net]
+    mem_limit: 128m
+    restart: unless-stopped
+
+networks:
+  frontend-net: {}
+  backend-net:
+    internal: true                   # no internet access from the database network
+
+volumes:
+  pgdata: {}
+  media: {}
+  logs: {}
+  static: {}

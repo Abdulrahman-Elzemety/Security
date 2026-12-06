@@ -1,0 +1,18 @@
+{% extends "lms/base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<h1>Audit log <span class="muted">(read-only, append-only)</span></h1>
+<form method="get" class="inline">
+  <input name="action" value="{{ action }}" placeholder="action, e.g. login" maxlength="50">
+  <select name="outcome"><option value="">any outcome</option>
+    <option value="success"{% if outcome == "success" %} selected{% endif %}>success</option>
+    <option value="denied"{% if outcome == "denied" %} selected{% endif %}>denied</option>
+    <option value="failed"{% if outcome == "failed" %} selected{% endif %}>failed</option></select>
+  <input name="user" value="{{ who }}" placeholder="university ID" maxlength="20">
+  <button>Filter</button>
+</form>
+<table class="small"><tr><th>Time (UTC)</th><th>User</th><th>Action</th><th>Outcome</th><th>Target</th><th>IP</th><th>Details</th></tr>
+{% for e in entries %}<tr class="{{ e.outcome }}"><td>{{ e.created_at|date:"Y-m-d H:i:s" }}</td><td>{{ e.actor.username|default:"-" }}</td><td>{{ e.action }}</td>
+<td>{{ e.outcome }}</td><td>{{ e.entity_type }}</td><td>{{ e.ip_address|default:"-" }}</td><td>{{ e.details }}</td></tr>
+{% empty %}<tr><td colspan="7" class="muted">No entries.</td></tr>{% endfor %}</table>
+{% endblock %}

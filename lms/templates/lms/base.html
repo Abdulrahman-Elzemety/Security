@@ -1,0 +1,37 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SecureLearn{% endblock %} | Simpsons University</title>
+  <link rel="stylesheet" href="{% static 'lms/style.css' %}">
+</head>
+<body{% if not user.is_authenticated %} class="auth"{% endif %}>
+{% if user.is_authenticated %}
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="{% url 'dashboard' %}">
+      {% include "lms/logo.svg" %}
+      <span>SecureLearn<small>Simpsons University</small></span>
+    </a>
+    <nav class="main" aria-label="Main">
+      {% for name, label in nav_links %}{% url name as href %}<a href="{{ href }}"{% if request.path == href %} class="active" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+    </nav>
+    <div class="userbox">
+      <div class="avatar" aria-hidden="true">{{ user.first_name|first|default:user.username|first|upper }}{{ user.last_name|first|upper }}</div>
+      <div class="who"><strong>{{ user.get_full_name|default:user.username }}</strong><span>{{ user.username }}{% if my_roles %} &middot; {{ my_roles|first }}{% if my_roles|length > 1 %} +{{ my_roles|length|add:"-1" }}{% endif %}{% endif %}</span></div>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
+    </div>
+  </div>
+</header>
+{% endif %}
+<main>
+  <div class="content">
+  {% if not user.is_authenticated %}{% block auth_brand %}<a class="auth-brand" href="{% url 'login' %}">{% include "lms/logo.svg" %}<span>SecureLearn</span></a>{% endblock %}{% endif %}
+  {% for m in messages %}<div class="msg {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+  </div>
+</main>
+<footer>Simpsons University &middot; SecureLearn LMS &middot; <span class="lock">Encrypted connection</span> &middot; Coursework prototype</footer>
+</body>
+</html>

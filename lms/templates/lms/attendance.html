@@ -1,0 +1,13 @@
+{% extends "lms/base.html" %}
+{% block title %}Attendance{% endblock %}
+{% block content %}
+<h1>Attendance &middot; {{ run }}</h1>
+<form method="post" class="card">{% csrf_token %}
+  {{ form.as_div }}
+  <table><tr><th>Student</th>{% for v, label in statuses %}<th>{{ label }}</th>{% endfor %}</tr>
+  {% for s in students %}<tr><td>{{ s.username }} {{ s.get_full_name }}</td>
+    {% for v, label in statuses %}<td><input type="radio" name="s_{{ s.id }}" value="{{ v }}"{% if v == "present" %} checked{% endif %} aria-label="{{ label }}"></td>{% endfor %}</tr>
+  {% empty %}<tr><td class="muted">No students enrolled.</td></tr>{% endfor %}</table>
+  <button type="submit">Save</button>
+</form>
+{% endblock %}

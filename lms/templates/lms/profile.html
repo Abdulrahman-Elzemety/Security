@@ -1,0 +1,18 @@
+{% extends "lms/base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>{{ user.get_full_name }} ({{ user.username }})</h1>
+  <p>Email: {{ user.email }}</p>
+  <h2>My roles</h2>
+  <table><tr><th>Role</th><th>Scope</th><th>Expires</th></tr>
+  {% for a in assignments %}<tr><td>{{ a.group.name }}</td><td>{{ a.get_scope_type_display }}</td><td>{{ a.expires_at|default:"-" }}</td></tr>
+  {% empty %}<tr><td colspan="3">No active roles.</td></tr>{% endfor %}
+  </table>
+  <h2>Security</h2>
+  <p>Multi-factor authentication: {% if has_mfa %}<strong>on</strong>{% else %}off{% if mfa_required %} (required for staff){% endif %} &middot; <a href="{% url 'mfa_setup' %}">Set up</a>{% endif %}</p>
+  <p><a href="{% url 'password_change' %}">Change password</a></p>
+  <h2>My data</h2>
+  <p><a href="{% url 'export_my_data' %}">Download a copy of my personal data (JSON)</a></p>
+</section>
+{% endblock %}

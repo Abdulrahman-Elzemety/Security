@@ -1,0 +1,10 @@
+{% extends "lms/base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<h1>User accounts</h1>
+<p class="actions"><a class="btn" href="{% url 'user_new' %}">Create account</a> <a class="btn" href="{% url 'role_assign' %}">Assign role</a></p>
+<form method="get" class="inline"><input name="q" value="{{ q }}" placeholder="Search ID or surname" maxlength="50"><button>Search</button></form>
+<table><tr><th>ID</th><th>Name</th><th>Email</th><th>Active</th></tr>
+{% for u in users %}<tr><td><a href="{% url 'user_detail' u.id %}">{{ u.username }}</a></td><td>{{ u.get_full_name }}</td><td>{{ u.email }}</td><td>{{ u.is_active|yesno:"yes,disabled" }}</td></tr>{% endfor %}</table>
+<p class="muted">IT Administrators manage accounts and roles but have no access to grades or submissions.</p>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "lms/base.html" %}
+{% block title %}{{ a.title }}{% endblock %}
+{% block content %}
+<p>{% if can_open_module %}<a href="{% url 'module' run.id %}">&larr; {{ run.module.code }}</a>{% else %}<a href="{% url 'exams' %}">&larr; Release grades</a>{% endif %}</p>
+<h1>{{ a.title }}</h1>
+<p class="muted">Due {{ a.due_at|date:"d M Y H:i" }} &middot; weight {{ a.weight }}% &middot; out of {{ a.max_mark }}
+  {% if can_edit %} &middot; <a href="{% url 'assessment_edit' a.id %}">edit</a>{% endif %}</p>
+{% if a.brief %}<section class="card"><h2>Brief</h2><p>{{ a.brief|linebreaksbr }}</p></section>{% endif %}
+
+{% if enrolled %}
+<section class="card">
+  <h2>My submission</h2>
+  {% for s in mine %}<p>Attempt {{ s.attempt_no }}: <a href="{% url 'submission_download' s.id %}">{{ s.original_name }}</a>
+     <span class="muted">{{ s.submitted_at|date:"d M Y H:i" }}{% if s.is_late %} (late){% endif %} &middot; SHA-256 {{ s.sha256|slice:":16" }}&hellip;</span></p>
+  {% empty %}<p class="muted">Nothing submitted yet.</p>{% endfor %}
+  {% if on_hold %}<p class="msg error">Your grade is withheld because of a hold on your account.</p>
+  {% elif grade %}<p><strong>Mark: {{ grade.mark }} / {{ a.max_mark }}</strong></p><p>{{ grade.feedback|linebreaksbr }}</p>{% endif %}
+  <form method="post" action="{% url 'submit' a.id %}" enctype="multipart/form-data">{% csrf_token %}
+    {{ form.as_div }}
+    <p class="muted">PDF, DOCX, PPTX or ZIP, up to 20 MB.</p>
+    <button type="submit">Upload</button>
+  </form>
+</section>
+{% endif %}
+
+{% if staff_view %}
+<section class="card">
+  <h2>Submissions</h2>
+  {% if can_release %}<form method="post" action="{% url 'release_grades' a.id %}" class="inline">{% csrf_token %}<button type="submit">Release all approved marks</button></form>{% endif %}
+  <table>
+    <tr><th>Student</th><th>File</th><th>Submitted</th><th>Mark</th><th>Status</th><th>Actions</th></tr>
+    {% for s in rows %}<tr>
+      <td>{{ s.student.username }}</td>
+      <td><a href="{% url 'submission_download' s.id %}">{{ s.original_name }}</a></td>
+      <td>{{ s.submitted_at|date:"d M H:i" }}{% if s.is_late %} <span class="tag">late</span>{% endif %}</td>
+      <td>{% if s.grade %}{{ s.grade.mark }}{% else %}-{% endif %}</td>
+      <td>{% if s.grade %}{{ s.grade.get_status_display }}{% else %}not marked{% endif %}</td>
+      <td class="actions">
+        {% if can_mark and not s.grade or can_mark and s.grade.status == "draft" %}<a href="{% url 'mark' s.id %}">Mark</a>{% endif %}
+        {% if can_approve and s.grade.status == "draft" %}{% if s.grade.graded_by_id == user.id %}<span class="muted">Your mark &ndash; another Module Leader approves</span>{% else %}<form method="post" action="{% url 'approve_grade' s.grade.id %}" class="inline">{% csrf_token %}<button type="submit">Approve</button></form>{% endif %}{% endif %}
+        {% if can_approve and s.grade.status == "released" %}<a href="{% url 'change_request_new' s.grade.id %}">Request change</a>{% endif %}
+      </td>
+    </tr>{% empty %}<tr><td colspan="6" class="muted">No submissions.</td></tr>{% endfor %}
+  </table>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "lms/base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Module reports (read-only)</h1>
+{% if can_post_university %}<p class="actions"><a class="btn" href="{% url 'announcement_new_university' %}">Post a university-wide announcement</a></p>{% endif %}
+<table><tr><th>Module run</th><th>Students</th><th>Submissions</th><th>Average released mark</th><th>Attendance</th></tr>
+{% for r in rows %}<tr><td><a href="{% url 'module' r.run.id %}">{{ r.run }}</a></td><td>{{ r.students }}</td><td>{{ r.submissions }}</td>
+<td>{{ r.avg|floatformat:1|default:"-" }}</td><td>{{ r.attendance }}</td></tr>
+{% empty %}<tr><td colspan="5" class="muted">No module runs in your scope.</td></tr>{% endfor %}</table>
+{% endblock %}

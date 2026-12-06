@@ -1,0 +1,25 @@
+{% extends "lms/base.html" %}
+{% block title %}Grade changes{% endblock %}
+{% block content %}
+<h1>Changes to released grades</h1>
+<p class="muted">Three different people are needed: a Module Leader requests, an Academic Manager approves, the Exams Officer applies.</p>
+<table><tr><th>Module</th><th>Student</th><th>Mark</th><th>Reason</th><th>Requested by</th><th>Status</th><th></th></tr>
+{% for r in reqs %}<tr>
+  <td>{{ r.grade.submission.assessment.module_run.module.code }}</td>
+  <td>{{ r.grade.submission.student.username }}</td>
+  <td>{{ r.grade.mark }} &rarr; {{ r.new_mark }}</td>
+  <td>{{ r.reason }}</td>
+  <td>{{ r.requested_by.username }}</td>
+  <td>{{ r.get_status_display }}{% if r.approved_by %} ({{ r.approved_by.username }}){% endif %}</td>
+  <td class="actions">
+    {% if r.can_decide %}
+      <form method="post" action="{% url 'change_request_decide' r.id 'approve' %}" class="inline">{% csrf_token %}<button>Approve</button></form>
+      <form method="post" action="{% url 'change_request_decide' r.id 'reject' %}" class="inline">{% csrf_token %}<button class="secondary">Reject</button></form>
+    {% elif r.can_apply %}
+      <form method="post" action="{% url 'change_request_decide' r.id 'apply' %}" class="inline">{% csrf_token %}<button>Apply</button></form>
+    {% elif r.status == "requested" %}<span class="muted">Waiting for an Academic Manager</span>
+    {% elif r.status == "approved" %}<span class="muted">Waiting for the Exams Officer</span>
+    {% endif %}
+  </td>
+</tr>{% empty %}<tr><td colspan="7" class="muted">No requests.</td></tr>{% endfor %}</table>
+{% endblock %}

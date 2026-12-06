@@ -1,0 +1,25 @@
+{% extends "lms/base.html" %}
+{% block title %}Log in{% endblock %}
+{% block auth_brand %}{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <aside class="auth-side">
+    <div class="brand">{% include "lms/logo.svg" %}<span>SecureLearn<small>Simpsons University</small></span></div>
+    <h2>The university's learning management system, built secure by design.</h2>
+    <ul>
+      <li><span class="dot">1</span><div><b>Multi-factor sign-in for staff</b>Staff confirm every login with an authenticator app.</div></li>
+      <li><span class="dot">2</span><div><b>You only see what your role allows</b>Access is checked on the server for every request.</div></li>
+      <li><span class="dot">3</span><div><b>Every action is recorded</b>Logins, grade changes and denied requests go to an audit log.</div></li>
+    </ul>
+  </aside>
+  <section class="auth-form">
+    <h1>Log in</h1>
+    <p class="muted">Use your university ID. Accounts lock for 15 minutes after 5 failed attempts.</p>
+    <form method="post">{% csrf_token %}
+      {{ form.as_div }}
+      <button type="submit">Log in</button>
+    </form>
+    <p class="below"><a href="{% url 'password_reset' %}">Forgot your password?</a></p>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "lms/base.html" %}
+{% block title %}Release grades{% endblock %}
+{% block content %}
+<h1>Approved marks waiting for release</h1>
+<table><tr><th>Module</th><th>Assessment</th><th>Approved marks</th><th></th></tr>
+{% for a in pending %}<tr><td>{{ a.module_run }}</td><td>{{ a.title }}</td><td>{{ a.n }}</td><td><a href="{% url 'assessment' a.id %}">Open</a></td></tr>
+{% empty %}<tr><td colspan="4" class="muted">Nothing waiting.</td></tr>{% endfor %}</table>
+{% endblock %}

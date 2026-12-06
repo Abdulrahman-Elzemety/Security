@@ -1,0 +1,9 @@
+# Pinned versions (supply-chain control: reproducible builds, checked by pip-audit and Dependabot)
+Django==5.2.19
+django-otp==1.7.5
+qrcode==8.2
+django-axes==9.1.0
+django-csp==4.0
+argon2-cffi==25.1.0
+psycopg[binary]==3.3.9
+gunicorn==27.0.1

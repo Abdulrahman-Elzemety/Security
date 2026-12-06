@@ -1,0 +1,12 @@
+{% extends "lms/base.html" %}
+{% block title %}Holds{% endblock %}
+{% block content %}
+<h1>Student holds</h1>
+<p class="muted">A hold withholds grades and blocks new enrolment. Student Services see contact details only.</p>
+<table><tr><th>Student</th><th>Email</th><th>Type</th><th>Reason</th><th>Placed by</th><th></th></tr>
+{% for h in holds %}<tr><td>{{ h.student }}</td><td>{{ h.student.email }}</td><td>{{ h.get_type_display }}</td><td>{{ h.reason }}</td><td>{{ h.placed_by.username }}</td>
+<td><form method="post" action="{% url 'hold_clear' h.id %}" class="inline">{% csrf_token %}<button>Clear</button></form></td></tr>
+{% empty %}<tr><td colspan="6" class="muted">No active holds.</td></tr>{% endfor %}</table>
+<section class="card narrow"><h2>Place a hold</h2>
+<form method="post">{% csrf_token %}{{ form.as_div }}<button type="submit">Place hold</button></form></section>
+{% endblock %}

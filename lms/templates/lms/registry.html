@@ -1,0 +1,13 @@
+{% extends "lms/base.html" %}
+{% block title %}Registry{% endblock %}
+{% block content %}
+<h1>Registry</h1>
+<p class="actions"><a class="btn" href="{% url 'student_new' %}">Create student</a> <a class="btn" href="{% url 'enrol' %}">Enrol student</a> <a class="btn" href="{% url 'structure' %}">Academic structure</a></p>
+<p class="muted">Registry manages student records and enrolments but cannot see submissions or marks.</p>
+<h2>Enrolments</h2>
+<table><tr><th>Module run</th><th>Student</th><th>Status</th><th></th></tr>
+{% for e in enrolments %}<tr><td>{{ e.module_run }}</td><td>{{ e.student }}</td><td>{{ e.get_status_display }}</td>
+<td>{% if e.status == "active" %}<form method="post" action="{% url 'withdraw' e.id %}" class="inline">{% csrf_token %}<button>Withdraw</button></form>{% endif %}</td></tr>{% endfor %}</table>
+<h2>Students ({{ students|length }})</h2>
+<ul class="cols">{% for s in students %}<li>{{ s }}</li>{% endfor %}</ul>
+{% endblock %}
